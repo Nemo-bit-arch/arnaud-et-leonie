@@ -199,16 +199,9 @@
     requestAnimationFrame(tick);
   }
 
-  const rsvpForm = document.getElementById('rsvp-form');
-  if (rsvpForm) {
-    rsvpForm.addEventListener('submit', () => {
-      const attending = rsvpForm.elements.attendance && rsvpForm.elements.attendance.value === 'yes';
-      const nameVal = rsvpForm.elements.name && rsvpForm.elements.name.value.trim();
-      if (attending && nameVal) {
-        setTimeout(launchConfetti, 120);
-      }
-    });
-  }
+  window.addEventListener('rsvp:confirmed', () => {
+    setTimeout(launchConfetti, 80);
+  });
 
   /* 3. Micro-battement des secondes du compte à rebours */
   const secondsEl = document.getElementById('seconds');

@@ -20,6 +20,8 @@
     return currentId;
   }
 
+  window.guestReferenceFor = referenceFor;
+
   window.makeGuestCard = function () {
     const name = form.elements.name.value.trim();
     const id = referenceFor(name);

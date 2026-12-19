@@ -12,25 +12,60 @@ dialog.querySelector('button').addEventListener('click',()=>dialog.close());dial
 
 const form=document.getElementById('rsvp-form');
 form.querySelectorAll('[name="attendance"]').forEach(r=>r.addEventListener('change',()=>{const attending=form.elements.attendance.value==='yes';document.querySelector('.guest-counts').hidden=!attending;document.getElementById('adults').disabled=!attending;document.getElementById('children').disabled=!attending;}));
-function responseText(){const name=form.elements.name.value.trim();const attending=form.elements.attendance.value==='yes';let text=`Bonjour Arnaud et Léonie !\nJe m’appelle ${name}.\n`;text+=attending?`Je confirme ma présence à votre mariage le 26 décembre 2026.\nAdultes (moi inclus) : ${document.getElementById('adults').value}\nEnfants : ${document.getElementById('children').value}`:'Je suis désolé(e), je ne pourrai pas être présent(e) à votre mariage le 26 décembre 2026.';if(attending && window.makeGuestCard) text+='\nRéférence de la carte : '+window.makeGuestCard();const message=document.getElementById('guest-message').value.trim();if(message)text+='\n\n'+message;return text;}
+function responseText(){const name=form.elements.name.value.trim();const attending=form.elements.attendance.value==='yes';let text=`Bonjour Arnaud et Léonie !\nJe m’appelle ${name}.\n`;text+=attending?`Je confirme ma présence à votre mariage le 26 décembre 2026.\nAdultes (moi inclus) : ${document.getElementById('adults').value}\nEnfants : ${document.getElementById('children').value}`:'Je suis désolé(e), je ne pourrai pas être présent(e) à votre mariage le 26 décembre 2026.';if(attending && window.guestReferenceFor) text+='\nRéférence de la carte : '+window.guestReferenceFor(name);const message=document.getElementById('guest-message').value.trim();if(message)text+='\n\n'+message;return text;}
 function validResponse(){const input=form.elements.name;input.setCustomValidity(input.value.trim()?'':'Veuillez indiquer votre nom.');return form.reportValidity();}
 form.elements.name.addEventListener('input',()=>form.elements.name.setCustomValidity(''));
 const responseActions = document.getElementById('response-actions');
 const responseStatus = document.getElementById('rsvp-status');
 
-form.addEventListener('submit', event => {
+let savingResponse = false;
+form.addEventListener('submit', async event => {
   event.preventDefault();
-  if (!validResponse()) return;
+  if (savingResponse || !validResponse()) return;
   const attending = form.elements.attendance.value === 'yes';
-  responseActions.hidden = false;
-  if (attending) {
-    window.makeGuestCard();
-    responseStatus.textContent = 'Votre invitation est prête. Le téléchargement est lancé. Pensez à transmettre votre réponse aux mariés ci-dessous.';
-    document.getElementById('download-card').click();
-    document.getElementById('guest-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } else {
-    document.getElementById('guest-card').hidden = true;
-    responseStatus.textContent = 'Votre réponse est prête à être transmise aux mariés.';
+  const details = {
+    name: form.elements.name.value.trim(),
+    attendance: attending ? 'yes' : 'no',
+    adults: attending ? Number(document.getElementById('adults').value) : 0,
+    children: attending ? Number(document.getElementById('children').value) : 0,
+    message: document.getElementById('guest-message').value.trim()
+  };
+  if (details.adults + details.children > 250) {
+    responseStatus.textContent = 'Le nombre total de personnes doit être inférieur ou égal à 250.';
+    return;
+  }
+  savingResponse = true;
+  responseActions.hidden = true;
+  document.getElementById('guest-card').hidden = true;
+  const controls = Array.from(form.querySelectorAll('input, textarea, button'));
+  const previousDisabled = controls.map(control => control.disabled);
+  controls.forEach(control => { control.disabled = true; });
+  form.setAttribute('aria-busy', 'true');
+  responseStatus.textContent = 'Enregistrement de votre réponse…';
+  let saved = false;
+  try {
+    await window.saveGuestResponse(details);
+    saved = true;
+    if (attending) {
+      window.makeGuestCard();
+      responseStatus.textContent = 'Votre présence est enregistrée. Votre invitation avec QR code est prête à être téléchargée.';
+      window.dispatchEvent(new CustomEvent('rsvp:confirmed'));
+      document.getElementById('download-card').click();
+      document.getElementById('guest-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      responseStatus.textContent = 'Votre absence a bien été enregistrée. Merci de nous avoir répondu.';
+    }
+    responseActions.hidden = false;
+  } catch (error) {
+    responseStatus.textContent = saved
+      ? 'Votre présence est enregistrée, mais la carte n’a pas pu être créée. Validez à nouveau pour réessayer.'
+      : (error instanceof TypeError || error.name === 'AbortError' || error instanceof SyntaxError)
+        ? 'Nous ne pouvons pas vérifier l’enregistrement. Vérifiez votre connexion et réessayez avec le même nom.'
+        : error.message;
+  } finally {
+    controls.forEach((control, index) => { control.disabled = previousDisabled[index]; });
+    savingResponse = false;
+    form.setAttribute('aria-busy', 'false');
   }
 });
 
