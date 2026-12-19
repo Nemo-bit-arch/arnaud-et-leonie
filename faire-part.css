@@ -837,13 +837,6 @@ dialog img {
 
 /* Animations douces (respect de prefers-reduced-motion) */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes unveil {
-    from { opacity: 0; translate: 0 16px; }
-    to { opacity: 1; translate: 0 0; }
-  }
-  .cover-type { animation: unveil 0.7s ease-out both; }
-  .cover-art { animation: unveil 0.95s 0.08s ease-out both; }
-
   .reveal {
     opacity: 0;
     translate: 0 22px;
@@ -852,6 +845,116 @@ dialog img {
   .reveal.is-visible {
     opacity: 1;
     translate: 0 0;
+  }
+}
+
+/* Rideau d'ouverture cinématique (Faire-part scellé) */
+.intro-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(ellipse at center, #173a44 0%, #0b1f26 75%);
+  color: var(--paper);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.intro-curtain::before {
+  content: '';
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(200, 171, 124, 0.38);
+  pointer-events: none;
+}
+
+.intro-seal {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 1px solid rgba(200, 171, 124, 0.78);
+  background: radial-gradient(circle at 32% 30%, rgba(244, 214, 210, 0.16), rgba(12, 35, 43, 0.85));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 2.6rem / 1 var(--serif);
+  letter-spacing: -0.06em;
+  color: var(--paper);
+  box-shadow: 0 0 0 8px rgba(200, 171, 124, 0.12), 0 18px 45px rgba(0, 0, 0, 0.42);
+}
+
+.intro-seal span {
+  color: var(--blush);
+  font-style: italic;
+  font-size: 1.7rem;
+  margin: 0 4px;
+}
+
+.intro-date {
+  font: 500 0.76rem / 1 var(--sans);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--metal);
+}
+
+/* Canvas pétales & poussière d'or */
+.ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.closing {
+  position: relative;
+  overflow: hidden;
+}
+
+.closing > *:not(.ambient-canvas) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Confettis RSVP */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 110;
+}
+
+/* Effet 3D & reflet subtil */
+.cover-art,
+.timeline article,
+.gallery-item {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Halo pulsant discret sur les pastilles couleurs */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes softPulse {
+    0%, 100% { box-shadow: 0 14px 30px rgba(184, 104, 124, 0.22); }
+    50% { box-shadow: 0 18px 42px rgba(200, 171, 124, 0.42); }
+  }
+  .swatch.pink { animation: softPulse 4.5s ease-in-out infinite; }
+  .swatch.blue { animation: softPulse 4.5s 2.2s ease-in-out infinite; }
+
+  .countdown strong.tick {
+    display: inline-block;
+    animation: tickPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes tickPop {
+    0% { transform: scale(1.12); color: var(--blush-deep); }
+    100% { transform: scale(1); color: var(--night); }
   }
 }
 
