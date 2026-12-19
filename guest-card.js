@@ -30,50 +30,92 @@
     qr.make();
 
     const context = canvas.getContext('2d');
-    context.fillStyle = '#102b33';
+    const bg = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+    bg.addColorStop(0, '#0c232b');
+    bg.addColorStop(0.55, '#13323c');
+    bg.addColorStop(1, '#1c424c');
+    context.fillStyle = bg;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.strokeStyle = '#c3a780';
+
+    // Double cadre doré raffiné
+    context.strokeStyle = 'rgba(200, 171, 124, 0.78)';
     context.lineWidth = 2;
     context.strokeRect(30, 30, 940, 1240);
+    context.strokeStyle = 'rgba(200, 171, 124, 0.32)';
+    context.lineWidth = 1;
+    context.strokeRect(42, 42, 916, 1216);
+
     context.textAlign = 'center';
-    context.fillStyle = '#f3d9d4';
-    context.font = '58px Georgia';
-    context.fillText('Arnaud & Léonie', 500, 140);
-    context.fillStyle = '#fffbf6';
-    context.font = '28px Arial';
-    context.fillText('26 décembre 2026 · Libreville', 500, 205);
-    context.font = '22px Arial';
-    context.fillText('CARTE INVITÉ', 500, 275);
-    let nameSize = 42;
-    context.font = nameSize + 'px Arial';
-    while (context.measureText(name).width > 860 && nameSize > 12) {
+    context.fillStyle = '#c8ab7c';
+    context.font = '500 20px "DM Sans", Arial, sans-serif';
+    context.fillText('MARIAGE COUTUMIER & CIVIL', 500, 102);
+
+    context.fillStyle = '#f4d6d2';
+    context.font = 'italic 64px "Cormorant Garamond", Georgia, serif';
+    context.fillText('Arnaud & Léonie', 500, 176);
+
+    // Filet doré décoratif
+    context.strokeStyle = 'rgba(200, 171, 124, 0.65)';
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.moveTo(350, 206);
+    context.lineTo(650, 206);
+    context.stroke();
+
+    context.fillStyle = '#fffcf7';
+    context.font = '26px "DM Sans", Arial, sans-serif';
+    context.fillText('Samedi 26 décembre 2026 · Libreville', 500, 250);
+
+    context.fillStyle = '#c8ab7c';
+    context.font = '600 18px "DM Sans", Arial, sans-serif';
+    context.fillText('CARTE INVITÉ NOMINATIVE', 500, 310);
+
+    let nameSize = 44;
+    context.fillStyle = '#fffcf7';
+    context.font = '500 ' + nameSize + 'px "Cormorant Garamond", Georgia, serif';
+    while (context.measureText(name).width > 820 && nameSize > 16) {
       nameSize -= 1;
-      context.font = nameSize + 'px Arial';
+      context.font = '500 ' + nameSize + 'px "Cormorant Garamond", Georgia, serif';
     }
-    context.fillText(name, 500, 350, 860);
-    context.font = '26px Arial';
-    context.fillText(adults + ' adulte(s) · ' + children + ' enfant(s)', 500, 407);
+    context.fillText(name, 500, 372, 840);
+
+    context.fillStyle = '#e5ecec';
+    context.font = '24px "DM Sans", Arial, sans-serif';
+    context.fillText(adults + ' adulte(s) · ' + children + ' enfant(s)', 500, 422);
 
     const cells = qr.getModuleCount();
-    const unit = Math.floor(480 / (cells + 8));
+    const unit = Math.floor(460 / (cells + 8));
     const total = (cells + 8) * unit;
     const left = Math.floor((1000 - total) / 2);
+    const top = 468;
+
+    // Cadre doré autour du QR code
+    context.strokeStyle = 'rgba(200, 171, 124, 0.55)';
+    context.lineWidth = 1.5;
+    context.strokeRect(left - 10, top - 10, total + 20, total + 20);
+
     context.fillStyle = '#ffffff';
-    context.fillRect(left, 470, total, total);
-    context.fillStyle = '#000000';
+    context.fillRect(left, top, total, total);
+    context.fillStyle = '#0f2932';
     for (let row = 0; row < cells; row++) {
       for (let col = 0; col < cells; col++) {
-        if (qr.isDark(row, col)) context.fillRect(left + (col + 4) * unit, 470 + (row + 4) * unit, unit, unit);
+        if (qr.isDark(row, col)) context.fillRect(left + (col + 4) * unit, top + (row + 4) * unit, unit, unit);
       }
     }
-    context.fillStyle = '#fffbf6';
-    context.font = '20px Arial';
-    context.fillText(id, 500, 1000);
-    context.font = '24px Arial';
-    context.fillText('À présenter à l’accueil', 500, 1085);
-    context.font = '22px Arial';
-    context.fillText('Soirée à 21 h · Salle Mez Événement', 500, 1140);
-    context.fillText('PK8 au Chocho · Libreville', 500, 1180);
+
+    context.fillStyle = 'rgba(255, 252, 247, 0.78)';
+    context.font = '19px "DM Sans", Arial, sans-serif';
+    context.fillText(id, 500, top + total + 52);
+
+    context.fillStyle = '#f4d6d2';
+    context.font = 'italic 28px "Cormorant Garamond", Georgia, serif';
+    context.fillText('À présenter à l’accueil', 500, 1112);
+
+    context.fillStyle = '#fffcf7';
+    context.font = '22px "DM Sans", Arial, sans-serif';
+    context.fillText('Soirée à 21 h · Salle Mez Événement', 500, 1162);
+    context.fillStyle = 'rgba(255, 252, 247, 0.75)';
+    context.fillText('PK8 au Chocho · Libreville, Gabon', 500, 1198);
     document.getElementById('download-card').href = canvas.toDataURL('image/png');
     section.hidden = false;
     return id;

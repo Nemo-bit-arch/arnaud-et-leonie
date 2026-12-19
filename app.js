@@ -50,3 +50,37 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
   window.location.href = 'mailto:irokanemo6@gmail.com?subject=' + encodeURIComponent('RSVP — Mariage Arnaud & Léonie') + '&body=' + encodeURIComponent(responseText());
   responseStatus.textContent = 'Envoyez le message depuis votre messagerie pour transmettre votre réponse aux mariés.';
 });
+
+/* Barre de progression & état du header au défilement */
+(() => {
+  const headerEl = document.querySelector('header');
+  const progressBar = document.createElement('div');
+  progressBar.className = 'scroll-progress';
+  progressBar.setAttribute('aria-hidden', 'true');
+  document.body.prepend(progressBar);
+
+  function onScroll() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = maxScroll > 0 ? Math.min(100, (scrollTop / maxScroll) * 100) + '%' : '0%';
+    if (headerEl) headerEl.classList.toggle('scrolled', scrollTop > 24);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const targets = document.querySelectorAll('.invitation, .timeline article, .quote-band, .gallery-item, .dresscode, .location-list article, .practical, .rsvp, .closing');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+  targets.forEach((el) => {
+    el.classList.add('reveal');
+    observer.observe(el);
+  });
+})();
