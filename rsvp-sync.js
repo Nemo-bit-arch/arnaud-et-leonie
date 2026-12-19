@@ -1,5 +1,5 @@
 (() => {
-  const endpoint = 'https://script.google.com/macros/s/AKfycbzfd5ESvA7m2Xbwx0n7XSVMEY3Mvj2M5Gl0j6n4je1SQUw2esJhvlww2VOvuyodWxbD/exec';
+  const endpoint = 'https://script.google.com/macros/s/AKfycbz0a9inqBTlM91oToAh9R0iIDjaURSOKPx84gzPmSDj7w0N89xo3E8XssyljVVi0qa5/exec';
   const memoryTokens = new Map();
 
   function editTokenFor(id) {
