@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Arnaud et Leonie//Mariage//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Mariage Arnaud et Léonie
+BEGIN:VEVENT
+UID:arnaud-leonie-20261226-coutumier@invitation
+DTSTAMP:20261219T120000Z
+DTSTART:20261226T063000Z
+SUMMARY:Mariage coutumier — Arnaud & Léonie
+LOCATION:Nzeng Ayong Montalier\, Libreville\, Gabon
+DESCRIPTION:Thème romantique chic. Couleurs : rose et bleu ciel.
+END:VEVENT
+BEGIN:VEVENT
+UID:arnaud-leonie-20261226-civil@invitation
+DTSTAMP:20261219T120000Z
+DTSTART:20261226T153000Z
+SUMMARY:Mariage civil — Arnaud & Léonie
+LOCATION:Mairie du 2e arrondissement de Libreville\, Gabon
+DESCRIPTION:Thème romantique chic. Couleurs : rose et bleu ciel.
+END:VEVENT
+BEGIN:VEVENT
+UID:arnaud-leonie-20261226-soiree@invitation
+DTSTAMP:20261219T120000Z
+DTSTART:20261226T200000Z
+SUMMARY:Soirée de mariage — Arnaud & Léonie
+LOCATION:Salle Mez Événement\, PK8 au Chocho\, Libreville\, Gabon
+DESCRIPTION:Thème romantique chic. Couleurs : rose et bleu ciel.
+END:VEVENT
+END:VCALENDAR
