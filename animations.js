@@ -276,17 +276,22 @@
     });
   }
 
-  // Rideau d'ouverture « Faire-part scellé »
+  // Rideau d'ouverture « Faire-part scellé » avec déclenchement musical
   const curtain = document.createElement('div');
   curtain.className = 'intro-curtain';
-  curtain.setAttribute('aria-hidden', 'true');
-  curtain.innerHTML = '<div class="intro-seal">A<span>&amp;</span>L</div><div class="intro-date">26 · 12 · 2026</div>';
+  curtain.setAttribute('role', 'button');
+  curtain.setAttribute('tabindex', '0');
+  curtain.setAttribute('aria-label', 'Ouvrir l’invitation avec la musique');
+  curtain.innerHTML = '<div class="intro-seal">A<span>&amp;</span>L</div><div class="intro-date">26 · 12 · 2026</div><button type="button" class="intro-open-btn">Ouvrir l’invitation ♪</button>';
   document.body.appendChild(curtain);
 
   let curtainDismissed = false;
   function dismissCurtain() {
     if (curtainDismissed) return;
     curtainDismissed = true;
+    if (typeof window.startWeddingMusic === 'function') {
+      window.startWeddingMusic();
+    }
     gsap.to(curtain, {
       yPercent: -100,
       opacity: 0.2,
@@ -298,13 +303,25 @@
   }
 
   curtain.addEventListener('click', dismissCurtain);
+  curtain.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      dismissCurtain();
+    }
+  });
 
   const introTl = gsap.timeline();
   introTl
     .from('.intro-seal', { scale: 0.72, opacity: 0, duration: 0.6, ease: 'back.out(1.5)' })
     .from('.intro-date', { y: 12, opacity: 0, letterSpacing: '0.5em', duration: 0.55, ease: 'power2.out' }, '-=0.25')
-    .to({}, { duration: 0.35 })
-    .add(dismissCurtain);
+    .from('.intro-open-btn', { y: 16, opacity: 0, duration: 0.55, ease: 'power2.out' }, '-=0.2')
+    .add(() => {
+      // Si la musique a déjà démarré automatiquement (navigateur qui autorise l'autoplay), on ouvre tout seul !
+      const audioEl = document.getElementById('wedding-music');
+      if (audioEl && !audioEl.paused) {
+        setTimeout(dismissCurtain, 350);
+      }
+    });
 
   if (!hasScrollTrigger) return;
 

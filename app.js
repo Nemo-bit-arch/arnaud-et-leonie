@@ -104,7 +104,7 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
   onScroll();
 })();
 
-/* Lecteur musical du mariage (démarrage doux à la première interaction + bouton flottant) */
+/* Lecteur musical du mariage (démarrage automatique à l'ouverture + bouton Play/Pause) */
 (() => {
   const audio = document.getElementById('wedding-music');
   const toggle = document.getElementById('music-toggle');
@@ -121,20 +121,21 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
     if (label) label.textContent = playing ? 'Pause' : 'Musique';
   }
 
-  function fadeIn(target = 0.55) {
+  function fadeIn(target = 0.6) {
     clearInterval(fadeTimer);
-    audio.volume = 0;
+    audio.volume = 0.05;
     fadeTimer = setInterval(() => {
-      const next = Math.min(target, audio.volume + 0.05);
+      const next = Math.min(target, audio.volume + 0.06);
       audio.volume = next;
       if (next >= target) clearInterval(fadeTimer);
-    }, 80);
+    }, 70);
   }
 
   async function startMusic() {
+    if (userMuted) return false;
     try {
       await audio.play();
-      fadeIn(0.55);
+      fadeIn(0.6);
       setUi(true);
       return true;
     } catch {
@@ -142,6 +143,8 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
       return false;
     }
   }
+
+  window.startWeddingMusic = startMusic;
 
   toggle.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -162,11 +165,17 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
   function unlockOnFirstInteraction(e) {
     if (userMuted || !audio.paused) return;
     if (e.target && toggle.contains(e.target)) return;
-    startMusic();
-    window.removeEventListener('pointerdown', unlockOnFirstInteraction);
-    window.removeEventListener('keydown', unlockOnFirstInteraction);
+    startMusic().then((ok) => {
+      if (ok) {
+        window.removeEventListener('pointerdown', unlockOnFirstInteraction);
+        window.removeEventListener('keydown', unlockOnFirstInteraction);
+      }
+    });
   }
 
   window.addEventListener('pointerdown', unlockOnFirstInteraction, { passive: true });
   window.addEventListener('keydown', unlockOnFirstInteraction, { passive: true });
+
+  // Tentative d'autoplay immédiat si le navigateur l'autorise
+  startMusic();
 })();

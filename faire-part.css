@@ -901,6 +901,27 @@ dialog img {
   color: var(--metal);
 }
 
+.intro-open-btn {
+  margin-top: 18px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 171, 124, 0.85);
+  background: linear-gradient(135deg, rgba(244, 214, 210, 0.16), rgba(200, 171, 124, 0.14));
+  color: var(--paper);
+  font: 500 0.85rem / 1 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.intro-open-btn:hover {
+  transform: translateY(-2px);
+  background: var(--blush);
+  color: var(--night);
+  border-color: var(--blush);
+}
+
 /* Canvas pétales & poussière d'or */
 .ambient-canvas {
   position: absolute;
@@ -990,37 +1011,29 @@ dialog img {
 .music-toggle.is-playing {
   border-color: var(--blush);
   background: rgba(15, 41, 50, 0.96);
+  box-shadow: 0 0 0 3px rgba(244, 214, 210, 0.18), 0 12px 32px rgba(7, 20, 26, 0.36);
 }
 
-.music-bars {
+.music-icon {
   display: inline-flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 14px;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(244, 214, 210, 0.16);
+  color: var(--blush);
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
-.music-bars i {
-  display: block;
-  width: 3px;
-  height: 5px;
-  border-radius: 2px;
+.music-toggle.is-playing .music-icon {
   background: var(--blush);
-  transition: height 0.2s ease;
+  color: var(--night);
 }
 
-.music-bars i:nth-child(2) { height: 10px; background: var(--metal); }
-.music-bars i:nth-child(3) { height: 7px; }
-
-.music-toggle.is-playing .music-bars i {
-  animation: musicBar 0.9s ease-in-out infinite alternate;
-}
-.music-toggle.is-playing .music-bars i:nth-child(2) { animation-delay: 0.22s; }
-.music-toggle.is-playing .music-bars i:nth-child(3) { animation-delay: 0.45s; }
-
-@keyframes musicBar {
-  0% { height: 4px; }
-  100% { height: 14px; }
-}
+.music-icon .icon-pause { display: none; }
+.music-toggle.is-playing .music-icon .icon-play { display: none; }
+.music-toggle.is-playing .music-icon .icon-pause { display: block; }
 
 @media (max-width: 700px) {
   .music-toggle {
