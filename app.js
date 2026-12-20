@@ -103,3 +103,70 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 })();
+
+/* Lecteur musical du mariage (démarrage doux à la première interaction + bouton flottant) */
+(() => {
+  const audio = document.getElementById('wedding-music');
+  const toggle = document.getElementById('music-toggle');
+  if (!audio || !toggle) return;
+
+  const label = toggle.querySelector('.music-label');
+  let fadeTimer = null;
+  let userMuted = false;
+
+  function setUi(playing) {
+    toggle.classList.toggle('is-playing', playing);
+    toggle.setAttribute('aria-pressed', String(playing));
+    toggle.setAttribute('aria-label', playing ? 'Mettre la musique en pause' : 'Lancer la musique du mariage');
+    if (label) label.textContent = playing ? 'Pause' : 'Musique';
+  }
+
+  function fadeIn(target = 0.55) {
+    clearInterval(fadeTimer);
+    audio.volume = 0;
+    fadeTimer = setInterval(() => {
+      const next = Math.min(target, audio.volume + 0.05);
+      audio.volume = next;
+      if (next >= target) clearInterval(fadeTimer);
+    }, 80);
+  }
+
+  async function startMusic() {
+    try {
+      await audio.play();
+      fadeIn(0.55);
+      setUi(true);
+      return true;
+    } catch {
+      setUi(false);
+      return false;
+    }
+  }
+
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (audio.paused) {
+      userMuted = false;
+      startMusic();
+    } else {
+      userMuted = true;
+      clearInterval(fadeTimer);
+      audio.pause();
+      setUi(false);
+    }
+  });
+
+  audio.addEventListener('pause', () => setUi(false));
+  audio.addEventListener('play', () => setUi(true));
+
+  function unlockOnFirstInteraction(e) {
+    if (userMuted || !audio.paused) return;
+    if (e.target && toggle.contains(e.target)) return;
+    startMusic();
+    window.removeEventListener('pointerdown', unlockOnFirstInteraction);
+    window.removeEventListener('keydown', unlockOnFirstInteraction);
+  }
+
+  window.addEventListener('pointerdown', unlockOnFirstInteraction, { passive: true });
+  window.addEventListener('keydown', unlockOnFirstInteraction, { passive: true });
+})();
