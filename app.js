@@ -104,15 +104,15 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
   onScroll();
 })();
 
-/* Lecteur musical du mariage (démarrage automatique à l'ouverture + bouton Play/Pause) */
+/* Lecteur musical du mariage (démarrage immédiat à l'ouverture + bouton Play/Pause) */
 (() => {
   const audio = document.getElementById('wedding-music');
   const toggle = document.getElementById('music-toggle');
   if (!audio || !toggle) return;
 
   const label = toggle.querySelector('.music-label');
-  let fadeTimer = null;
   let userMuted = false;
+  let starting = false;
 
   function setUi(playing) {
     toggle.classList.toggle('is-playing', playing);
@@ -121,27 +121,30 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
     if (label) label.textContent = playing ? 'Pause' : 'Musique';
   }
 
-  function fadeIn(target = 0.6) {
-    clearInterval(fadeTimer);
-    audio.volume = 0.05;
-    fadeTimer = setInterval(() => {
-      const next = Math.min(target, audio.volume + 0.06);
-      audio.volume = next;
-      if (next >= target) clearInterval(fadeTimer);
-    }, 70);
-  }
-
-  async function startMusic() {
-    if (userMuted) return false;
-    try {
-      await audio.play();
-      fadeIn(0.6);
+  function startMusic() {
+    if (userMuted) return Promise.resolve(false);
+    if (!audio.paused) {
+      setUi(true);
+      return Promise.resolve(true);
+    }
+    if (starting) return Promise.resolve(false);
+    starting = true;
+    audio.volume = 0.75;
+    const playPromise = audio.play();
+    if (!playPromise || typeof playPromise.then !== 'function') {
+      starting = false;
+      setUi(!audio.paused);
+      return Promise.resolve(!audio.paused);
+    }
+    return playPromise.then(() => {
+      starting = false;
       setUi(true);
       return true;
-    } catch {
+    }).catch(() => {
+      starting = false;
       setUi(false);
       return false;
-    }
+    });
   }
 
   window.startWeddingMusic = startMusic;
@@ -153,7 +156,6 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
       startMusic();
     } else {
       userMuted = true;
-      clearInterval(fadeTimer);
       audio.pause();
       setUi(false);
     }
@@ -168,12 +170,14 @@ document.getElementById('email-rsvp').addEventListener('click', () => {
     startMusic().then((ok) => {
       if (ok) {
         window.removeEventListener('pointerdown', unlockOnFirstInteraction);
+        window.removeEventListener('click', unlockOnFirstInteraction);
         window.removeEventListener('keydown', unlockOnFirstInteraction);
       }
     });
   }
 
   window.addEventListener('pointerdown', unlockOnFirstInteraction, { passive: true });
+  window.addEventListener('click', unlockOnFirstInteraction, { passive: true });
   window.addEventListener('keydown', unlockOnFirstInteraction, { passive: true });
 
   // Tentative d'autoplay immédiat si le navigateur l'autorise
