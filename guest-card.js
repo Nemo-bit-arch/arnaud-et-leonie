@@ -22,11 +22,11 @@
 
   window.guestReferenceFor = referenceFor;
 
-  window.makeGuestCard = function () {
-    const name = form.elements.name.value.trim();
-    const id = referenceFor(name);
-    const adults = document.getElementById('adults').value;
-    const children = document.getElementById('children').value;
+  window.makeGuestCard = function (override) {
+    const name = override && override.name ? String(override.name).trim() : form.elements.name.value.trim();
+    const id = override && override.id ? String(override.id) : referenceFor(name);
+    const adults = override && override.adults != null ? String(override.adults) : document.getElementById('adults').value;
+    const children = override && override.children != null ? String(override.children) : document.getElementById('children').value;
     const qr = qrcode(0, 'M');
     qr.addData(id);
     qr.make();

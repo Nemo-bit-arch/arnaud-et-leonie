@@ -17,6 +17,36 @@ function validResponse(){const input=form.elements.name;input.setCustomValidity(
 form.elements.name.addEventListener('input',()=>form.elements.name.setCustomValidity(''));
 const responseActions = document.getElementById('response-actions');
 const responseStatus = document.getElementById('rsvp-status');
+const validationBanner = document.getElementById('validation-banner');
+const validationMessage = document.getElementById('validation-message');
+const checkValidationBtn = document.getElementById('check-validation-btn');
+
+function showValidationState(state, info) {
+  const guestCard = document.getElementById('guest-card');
+  validationBanner.classList.remove('is-pending', 'is-validated', 'is-refused');
+  if (state === 'Validé') {
+    validationBanner.hidden = false;
+    validationBanner.classList.add('is-validated');
+    validationMessage.textContent = 'Bonne nouvelle' + (info && info.name ? ', ' + info.name : '') + ' ! Votre invitation est validée par Arnaud & Léonie. Votre carte nominative avec QR code est prête ci-dessous.';
+    checkValidationBtn.hidden = true;
+    window.makeGuestCard(info);
+    return true;
+  }
+  if (state === 'Refusé') {
+    guestCard.hidden = true;
+    validationBanner.hidden = false;
+    validationBanner.classList.add('is-refused');
+    validationMessage.textContent = 'Votre demande ne peut malheureusement pas être retenue. N’hésitez pas à contacter directement Arnaud ou Léonie si vous pensez qu’il s’agit d’une erreur.';
+    checkValidationBtn.hidden = true;
+    return false;
+  }
+  guestCard.hidden = true;
+  validationBanner.hidden = false;
+  validationBanner.classList.add('is-pending');
+  validationMessage.textContent = 'Demande bien reçue' + (info && info.name ? ' pour ' + info.name : '') + ' ! Elle est en attente de validation par Arnaud & Léonie. Revenez sur cette page ou cliquez ci-dessous pour afficher votre carte QR dès qu’elle sera validée.';
+  checkValidationBtn.hidden = false;
+  return false;
+}
 
 let savingResponse = false;
 form.addEventListener('submit', async event => {
@@ -36,29 +66,41 @@ form.addEventListener('submit', async event => {
   }
   savingResponse = true;
   responseActions.hidden = true;
+  validationBanner.hidden = true;
   document.getElementById('guest-card').hidden = true;
   const controls = Array.from(form.querySelectorAll('input, textarea, button'));
   const previousDisabled = controls.map(control => control.disabled);
   controls.forEach(control => { control.disabled = true; });
   form.setAttribute('aria-busy', 'true');
-  responseStatus.textContent = 'Enregistrement de votre réponse…';
+  responseStatus.textContent = 'Envoi de votre demande…';
   let saved = false;
   try {
-    await window.saveGuestResponse(details);
+    const result = await window.saveGuestResponse(details);
     saved = true;
     if (attending) {
-      window.makeGuestCard();
-      responseStatus.textContent = 'Votre présence est enregistrée. Votre invitation avec QR code est prête à être téléchargée.';
-      window.dispatchEvent(new CustomEvent('rsvp:confirmed'));
-      document.getElementById('download-card').click();
-      document.getElementById('guest-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const state = result.validation || 'En attente';
+      const cardReady = showValidationState(state, {
+        id: result.id,
+        name: details.name,
+        adults: details.adults,
+        children: details.children
+      });
+      if (cardReady) {
+        responseStatus.textContent = '';
+        window.dispatchEvent(new CustomEvent('rsvp:confirmed'));
+        document.getElementById('download-card').click();
+        document.getElementById('guest-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        responseStatus.textContent = '';
+        validationBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     } else {
       responseStatus.textContent = 'Votre absence a bien été enregistrée. Merci de nous avoir répondu.';
     }
     responseActions.hidden = false;
   } catch (error) {
     responseStatus.textContent = saved
-      ? 'Votre présence est enregistrée, mais la carte n’a pas pu être créée. Validez à nouveau pour réessayer.'
+      ? 'Votre demande est enregistrée, mais l’affichage a échoué. Réessayez dans un instant.'
       : (error instanceof TypeError || error.name === 'AbortError' || error instanceof SyntaxError)
         ? 'Nous ne pouvons pas vérifier l’enregistrement. Vérifiez votre connexion et réessayez avec le même nom.'
         : error.message;
@@ -68,6 +110,41 @@ form.addEventListener('submit', async event => {
     form.setAttribute('aria-busy', 'false');
   }
 });
+
+if (checkValidationBtn) {
+  checkValidationBtn.addEventListener('click', async () => {
+    const prevText = checkValidationBtn.textContent;
+    checkValidationBtn.disabled = true;
+    checkValidationBtn.textContent = 'Vérification…';
+    try {
+      const status = await window.checkGuestStatus();
+      if (!status || !status.ok) {
+        responseStatus.textContent = (status && status.error) || 'Impossible de vérifier pour le moment.';
+      } else if (status.attendance === 'yes') {
+        responseStatus.textContent = '';
+        const cardReady = showValidationState(status.validation || 'En attente', status);
+        if (cardReady) {
+          window.dispatchEvent(new CustomEvent('rsvp:confirmed'));
+          document.getElementById('guest-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    } catch {
+      responseStatus.textContent = 'Vérification indisponible. Vérifiez votre connexion et réessayez.';
+    } finally {
+      checkValidationBtn.disabled = false;
+      checkValidationBtn.textContent = prevText;
+    }
+  });
+}
+
+// Vérification automatique au retour sur le site : affiche la carte QR dès que les mariés ont validé
+(() => {
+  if (typeof window.getLastGuestId !== 'function' || !window.getLastGuestId()) return;
+  window.checkGuestStatus().then(status => {
+    if (!status || !status.ok || status.attendance !== 'yes') return;
+    showValidationState(status.validation || 'En attente', status);
+  }).catch(() => {});
+})();
 
 form.addEventListener('input', () => {
   responseActions.hidden = true;

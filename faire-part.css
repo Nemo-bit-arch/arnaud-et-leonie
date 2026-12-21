@@ -810,6 +810,43 @@ dialog img {
   background: var(--blush);
 }
 
+/* Bandeau d'état de validation RSVP */
+.validation-banner {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(200, 171, 124, 0.55);
+  background: #fdf6e9;
+  color: var(--night);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.validation-banner p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.validation-banner.is-validated {
+  background: #edf7f0;
+  border-color: rgba(46, 125, 79, 0.4);
+  color: #194d2e;
+}
+
+.validation-banner.is-refused {
+  background: #fdf0f1;
+  border-color: rgba(158, 59, 75, 0.35);
+  color: #7c2432;
+}
+
+.validation-banner .outline-button {
+  padding: 9px 18px;
+  font-size: 13px;
+}
+
 /* Carte invité */
 #guest-card {
   margin-top: 28px;

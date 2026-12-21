@@ -15,6 +15,15 @@
     return token;
   }
 
+  window.getLastGuestId = function () {
+    try {
+      const id = localStorage.getItem('al-last-rsvp-id') || '';
+      return /^AL26-[0-9a-f-]{36}$/i.test(id) ? id : '';
+    } catch {
+      return '';
+    }
+  };
+
   window.saveGuestResponse = async function (details) {
     const id = window.guestReferenceFor(details.name);
     const payload = { ...details, id, editToken: editTokenFor(id) };
@@ -34,7 +43,28 @@
       if (result.id !== id || result.attendance !== details.attendance || result.adults !== details.adults || result.children !== details.children) {
         throw new Error('L’enregistrement n’a pas pu être vérifié. Réessayez avec le même nom.');
       }
+      try { localStorage.setItem('al-last-rsvp-id', id); } catch {}
       return result;
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+
+  window.checkGuestStatus = async function (id) {
+    const targetId = id || window.getLastGuestId();
+    if (!targetId) return { ok: false, error: 'Aucune demande trouvée sur cet appareil.' };
+    const token = editTokenFor(targetId);
+    const url = endpoint + '?action=status&id=' + encodeURIComponent(targetId) + '&token=' + encodeURIComponent(token);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        credentials: 'omit',
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error('Vérification temporairement indisponible.');
+      return await response.json();
     } finally {
       clearTimeout(timeout);
     }
